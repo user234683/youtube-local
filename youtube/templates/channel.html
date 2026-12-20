@@ -112,6 +112,7 @@
             <h2 class="title">{{ channel_name }}</h2>
             <p class="short-description">{{ short_description }}</p>
             <form method="POST" action="/youtube.com/subscriptions" class="subscribe-unsubscribe">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                 <input type="submit" value="{{ 'Unsubscribe' if subscribed else 'Subscribe' }}">
                 <input type="hidden" name="channel_id" value="{{ channel_id }}">
                 <input type="hidden" name="channel_name" value="{{ channel_name }}">

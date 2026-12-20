@@ -7,8 +7,10 @@ import traceback
 import re
 from sys import exc_info
 from youtube.i18n import t as translate, lang_label, settings_label, option_label
+import secrets
 
 yt_app = flask.Flask(__name__)
+ULTIMO_ERRO = {'mensagem': None, 'hora': None}
 yt_app.url_map.strict_slashes = False
 # yt_app.jinja_env.trim_blocks = True
 # yt_app.jinja_env.lstrip_blocks = True
@@ -37,11 +39,53 @@ def homepage():
     return flask.render_template('home.html', title="Youtube local")
 
 
+@yt_app.route('/status')
+def pagina_status():
+    info = {
+        'versao': getattr(settings, 'settings_version', None),
+        'porta': getattr(settings, 'port_number', None),
+        'idioma': getattr(settings, 'lang', 'en'),
+        'tor': getattr(settings, 'route_tor', 0),
+        'porta_tor': getattr(settings, 'tor_port', None),
+        'diretorio_dados': getattr(settings, 'data_dir', None),
+        'ultimo_erro_hora': ULTIMO_ERRO.get('hora'),
+        'ultimo_erro': ULTIMO_ERRO.get('mensagem'),
+    }
+    return flask.render_template('status.html', info=info, title='Status')
+
+
 theme_names = {
     0: 'light_theme',
     1: 'gray_theme',
     2: 'dark_theme',
 }
+
+
+def _get_csrf_token():
+    token = request.cookies.get('yl_csrf')
+    if not token:
+        token = secrets.token_urlsafe(24)
+    return token
+
+
+@yt_app.before_request
+def csrf_proteger():
+    token = _get_csrf_token()
+    if request.method == 'POST':
+        enviado = request.form.get('csrf_token') or request.headers.get('X-YL-CSRF')
+        cookie = request.cookies.get('yl_csrf')
+        # Só valida quando já existe cookie de sessão local; primeira visita sem cookie recebe cookie.
+        if cookie and (not enviado or enviado != cookie):
+            flask.abort(400)
+    request.csrf_token = token
+
+
+@yt_app.after_request
+def csrf_cookie(resp):
+    token = getattr(request, 'csrf_token', None)
+    if token and not request.cookies.get('yl_csrf'):
+        resp.set_cookie('yl_csrf', token, httponly=True, samesite='Lax')
+    return resp
 
 @yt_app.context_processor
 def inject_theme_preference():
@@ -54,6 +98,7 @@ def inject_theme_preference():
         't': lambda key: translate(key, lang),
         'settings_label': lambda name: settings_label(name, lang),
         'option_label': lambda setting_name, value, default='': option_label(setting_name, value, default, lang),
+        'csrf_token': getattr(request, 'csrf_token', ''),
     }
 
 @yt_app.template_filter('commatize')
@@ -131,6 +176,8 @@ def error_page(e):
                     slim=slim
                 ), 502)
     tb = traceback.format_exc()
+    ULTIMO_ERRO['mensagem'] = tb[-2000:]
+    ULTIMO_ERRO['hora'] = __import__('time').strftime('%Y-%m-%d %H:%M:%S')
     dica = _dica_para_erro(tb)
     if dica:
         tb = tb + '\n\n' + dica

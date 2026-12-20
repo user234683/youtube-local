@@ -102,12 +102,14 @@
 {% block main %}
     <div class="import-export">
         <form class="subscriptions-import-export-form" enctype="multipart/form-data" action="/youtube.com/import_subscriptions" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
             <h2>Import subscriptions</h2>
             <input type="file" id="subscriptions-import" accept="application/json, application/xml, text/x-opml, text/csv" name="subscriptions_file" required>
             <input type="submit" value="Import" class="import-export-submit-button">
         </form>
 
         <form class="subscriptions-import-export-form" action="/youtube.com/export_subscriptions" method="POST">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
             <h2>Export subscriptions</h2>
             <div>
                 <select id="export-type" name="export_format" title="Export format">
@@ -125,6 +127,7 @@
     <hr>
 
     <form id="subscription-manager-form" class="sub-list-controls" method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
         {% if group_by_tags %}
             <a class="sort-button" href="/https://www.youtube.com/subscription_manager?group_by_tags=0">Don't group</a>
         {% else %}

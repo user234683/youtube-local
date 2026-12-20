@@ -128,6 +128,7 @@ Sidebar</label>
         <div class="sidebar-links">
             <a href="/youtube.com/subscription_manager" class="sub-manager-link">Subscription Manager</a>
             <form method="POST" class="refresh-all">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                 <input type="submit" value="Check All">
                 <input type="hidden" name="action" value="refresh">
                 <input type="hidden" name="type" value="all">
@@ -151,6 +152,7 @@ Sidebar</label>
                         <a href="?tag={{ tag|urlencode }}" class="sidebar-item-name">{{ tag }}</a>
                     {% endif %}
                     <form method="POST" class="sidebar-item-refresh">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                         <input type="submit" value="Check">
                         <input type="hidden" name="action" value="refresh">
                         <input type="hidden" name="type" value="tag">
@@ -167,6 +169,7 @@ Sidebar</label>
                 <li class="sidebar-list-item {{ 'muted' if subscription['muted'] else '' }}">
                     <a href="{{ subscription['channel_url'] }}" class="sidebar-item-name" title="{{ subscription['channel_name'] }}">{{ subscription['channel_name'] }}</a>
                     <form method="POST" class="sidebar-item-refresh">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                         <input type="submit" value="Check">
                         <input type="hidden" name="action" value="refresh">
                         <input type="hidden" name="type" value="channel">

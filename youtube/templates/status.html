@@ -1,7 +1,33 @@
 {% set page_title = (title if (title is defined) else 'Status') %}
 {% extends "base.html" %}
 
-{% block main %}
-    {{ message }}
-{% endblock %}
+{% block style %}
+.status-box{max-width:900px;margin:20px auto;padding:16px;background:var(--interface-color);}
+.status-box h2{margin-bottom:10px;}
+.status-table{width:100%;border-collapse:collapse;}
+.status-table td,.status-table th{padding:6px 8px;border-bottom:1px solid #888;vertical-align:top;text-align:left;}
+.status-pre{white-space:pre-wrap;word-break:break-word;max-height:300px;overflow:auto;background:rgba(0,0,0,0.08);padding:8px;}
+{% endblock style %}
 
+{% block main %}
+<div class="status-box">
+    <h2>Status</h2>
+    {% if info is defined %}
+    <table class="status-table">
+        <tr><th>{{ 'Versão (settings)' if current_lang == 'pt' else 'Version (settings)' }}</th><td>{{ info.versao }}</td></tr>
+        <tr><th>{{ 'Porta' if current_lang == 'pt' else 'Port' }}</th><td>{{ info.porta }}</td></tr>
+        <tr><th>{{ 'Idioma' if current_lang == 'pt' else 'Language' }}</th><td>{{ info.idioma }}</td></tr>
+        <tr><th>Tor</th><td>{{ info.tor }}</td></tr>
+        <tr><th>{{ 'Porta Tor' if current_lang == 'pt' else 'Tor port' }}</th><td>{{ info.porta_tor }}</td></tr>
+        <tr><th>{{ 'Diretório de dados' if current_lang == 'pt' else 'Data directory' }}</th><td>{{ info.diretorio_dados }}</td></tr>
+        <tr><th>{{ 'Último erro' if current_lang == 'pt' else 'Last error' }}</th><td>{{ info.ultimo_erro_hora or '-' }}</td></tr>
+    </table>
+    {% if info.ultimo_erro %}
+    <h3 style="margin-top:12px;">{{ 'Detalhes do último erro' if current_lang == 'pt' else 'Last error details' }}</h3>
+    <pre class="status-pre">{{ info.ultimo_erro }}</pre>
+    {% endif %}
+    {% else %}
+    <p>{{ message }}</p>
+    {% endif %}
+</div>
+{% endblock %}

@@ -37,6 +37,7 @@
 
 {% block main %}
     <form method="POST" class="settings-form">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
         {% for categ in categories %}
             <h2>{{ t(categ) if t(categ) != categ else categ|capitalize }}</h2>
             <ul class="settings-list">

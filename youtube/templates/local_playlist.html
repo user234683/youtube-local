@@ -47,6 +47,7 @@
 
         <div id="export-options">
             <form id="playlist-export" method="post">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                 <select id="export-type" name="export_format">
                     <option value="json">JSON</option>
                     <option value="ids">{{ 'Lista de IDs de vídeo (txt)' if current_lang == 'pt' else 'Video id list (txt)' }}</option>
@@ -56,7 +57,7 @@
             </form>
         </div>
     </div>
-    <form id="playlist-remove" action="/youtube.com/edit_playlist" method="post" target="_self"></form>
+    <form id="playlist-remove" action="/youtube.com/edit_playlist" method="post" target="_self"><input type="hidden" name="csrf_token" value="{{ csrf_token }}"></form>
     <div id="video-remove-container">
         <button type="submit" name="action" value="remove_playlist" form="playlist-remove" formaction="" onclick="return confirm({{ ('Você está prestes a excluir permanentemente ' ~ playlist_name ~ '\n\nDepois de excluída, a playlist não poderá ser recuperada.')|tojson }});">{{ 'Remover playlist' if current_lang == 'pt' else 'Remove playlist' }}</button>
         <input type="hidden" name="playlist_page" value="{{ playlist_name }}" form="playlist-edit">

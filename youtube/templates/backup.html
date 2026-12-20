@@ -1,0 +1,26 @@
+{% set page_title = 'Backup' %}
+{% extends "base.html" %}
+{% block style %}
+.backup-box{max-width:700px;margin:20px auto;padding:16px;background:var(--interface-color);}
+.backup-box h2{margin-bottom:10px;}
+.backup-box form{margin:12px 0;}
+.backup-box button,.backup-box input[type=file]{margin-top:8px;}
+{% endblock style %}
+{% block main %}
+<div class="backup-box">
+  <h2>{{ 'Backup / Exportação' if current_lang == 'pt' else 'Backup / Export' }}</h2>
+  <p>{{ 'Exporta configurações, playlists locais e canais inscritos (sem vídeos baixados).' if current_lang == 'pt' else 'Exports settings, local playlists and subscribed channels (without downloaded videos).' }}</p>
+  <form method="POST">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button type="submit" name="action" value="export">{{ 'Exportar backup (JSON)' if current_lang == 'pt' else 'Export backup (JSON)' }}</button>
+  </form>
+  <hr>
+  <h3>{{ 'Importar backup' if current_lang == 'pt' else 'Import backup' }}</h3>
+  <form method="POST" enctype="multipart/form-data">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <input type="file" name="backup_file" accept="application/json,.json" required>
+    <br>
+    <button type="submit" name="action" value="import">{{ 'Importar' if current_lang == 'pt' else 'Import' }}</button>
+  </form>
+</div>
+{% endblock %}

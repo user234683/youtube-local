@@ -19,5 +19,31 @@
         <li><a href="/youtube.com/subscriptions">{{ t('subscriptions') }}</a></li>
         <li><a href="/youtube.com/subscription_manager">{{ t('subscription_manager') }}</a></li>
         <li><a href="/youtube.com/settings">{{ t('settings') }}</a></li>
+        <li><a href="/youtube.com/backup">Backup</a></li>
+        <li><a href="/youtube.com/status">Status</a></li>
     </ul>
+    <div id="continue-watching" style="max-width:400px;margin:20px auto;background:var(--interface-color);padding:16px;display:none;">
+        <h3 id="continue-title">{{ 'Continuar assistindo' if current_lang == 'pt' else 'Continue watching' }}</h3>
+        <ul id="continue-list"></ul>
+    </div>
+    <script>
+    (function(){
+        try {
+            var lista = JSON.parse(localStorage.getItem('yl_history') || '[]');
+            if (!lista.length) return;
+            var box = document.getElementById('continue-watching');
+            var ul = document.getElementById('continue-list');
+            lista.slice(0,8).forEach(function(item){
+                if (!item || !item.url) return;
+                var li = document.createElement('li');
+                var a = document.createElement('a');
+                a.href = item.url;
+                a.textContent = (item.title || item.id || 'Video') + (item.t ? ' (' + Math.floor(item.t/60) + ':' + String(item.t%60).padStart(2,'0') + ')' : '');
+                li.appendChild(a);
+                ul.appendChild(li);
+            });
+            if (ul.children.length) box.style.display = 'block';
+        } catch(e) {}
+    })();
+    </script>
 {% endblock main %}
