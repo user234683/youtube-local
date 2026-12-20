@@ -1,6 +1,6 @@
 {% set page_title = title|string + ' - Page ' + parameters_dictionary.get('page', '1') %}
 {% extends "base.html" %}
-{% import "common_elements.html" as common_elements %}
+{% import "common_elements.html" as common_elements with context %}
 {% block style %}
     main > * {
         max-width: 800px;

@@ -15,7 +15,29 @@ from flask import request
 playlists_directory = os.path.join(settings.data_dir, "playlists")
 thumbnails_directory = os.path.join(settings.data_dir, "playlist_thumbnails")
 
+
+def _nome_playlist_valido(nome):
+    if not isinstance(nome, str):
+        return False
+    nome = nome.strip()
+    if not nome:
+        return False
+    if nome in ('.', '..'):
+        return False
+    if '/' in nome or '\\' in nome or '\x00' in nome:
+        return False
+    return True
+
+
+def _validar_nome_playlist(nome):
+    if not _nome_playlist_valido(nome):
+        flask.abort(400)
+    return nome.strip()
+
 def video_ids_in_playlist(name):
+    if not _nome_playlist_valido(name):
+        return set()
+    name = name.strip()
     try:
         with open(os.path.join(playlists_directory, name + ".txt"), 'r', encoding='utf-8') as file:
             videos = file.read()
@@ -24,6 +46,7 @@ def video_ids_in_playlist(name):
         return set()
 
 def add_to_playlist(name, video_info_list):
+    name = _validar_nome_playlist(name)
     if not os.path.exists(playlists_directory):
         os.makedirs(playlists_directory)
     ids = video_ids_in_playlist(name)
@@ -67,6 +90,7 @@ def add_extra_info_to_videos(videos, playlist_name):
 
 def read_playlist(name):
     '''Returns a list of videos for the given playlist name'''
+    name = _validar_nome_playlist(name)
     playlist_path = os.path.join(playlists_directory, name + '.txt')
     with open(playlist_path, 'r', encoding='utf-8') as f:
         data = f.read()
@@ -100,6 +124,7 @@ def get_playlist_names():
             yield name
 
 def remove_from_playlist(name, video_info_list):
+    name = _validar_nome_playlist(name)
     ids = [json.loads(video)['id'] for video in video_info_list]
     with open(os.path.join(playlists_directory, name + ".txt"), 'r', encoding='utf-8') as file:
         videos = file.read()
@@ -108,8 +133,11 @@ def remove_from_playlist(name, video_info_list):
     for video in videos_in:
         if json.loads(video)['id'] not in ids:
             videos_out.append(video)
-    with open(os.path.join(playlists_directory, name + ".txt"), 'w', encoding='utf-8') as file:
+    playlist_path = os.path.join(playlists_directory, name + ".txt")
+    tmp_path = playlist_path + ".tmp"
+    with open(tmp_path, 'w', encoding='utf-8') as file:
         file.write("\n".join(videos_out) + "\n")
+    os.replace(tmp_path, playlist_path)
 
     try:
         thumbnails = set(os.listdir(os.path.join(thumbnails_directory, name)))
@@ -130,6 +158,7 @@ def get_local_playlist_page(playlist_name=None):
         playlists = [(name, util.URL_ORIGIN + '/playlists/' + name) for name in get_playlist_names()]
         return flask.render_template('local_playlists_list.html', playlists=playlists)
     else:
+        playlist_name = _validar_nome_playlist(playlist_name)
         page = int(request.args.get('page', 1))
         offset = 50*(page - 1)
         videos, num_videos = get_local_playlist_videos(playlist_name, offset=offset, amount=50)
@@ -145,6 +174,7 @@ def get_local_playlist_page(playlist_name=None):
 @yt_app.route('/playlists/<playlist_name>', methods=['POST'])
 def path_edit_playlist(playlist_name):
     '''Called when making changes to the playlist from that playlist's page'''
+    playlist_name = _validar_nome_playlist(playlist_name)
     if request.values['action'] == 'remove':
         videos_to_remove = request.values.getlist('video_info_list')
         number_of_videos_remaining = remove_from_playlist(playlist_name, videos_to_remove)
@@ -186,7 +216,7 @@ def path_edit_playlist(playlist_name):
 def edit_playlist():
     '''Called when adding videos to a playlist from elsewhere'''
     if request.values['action'] == 'add':
-        add_to_playlist(request.values['playlist_name'], request.values.getlist('video_info_list'))
+        add_to_playlist(request.values.get('playlist_name', ''), request.values.getlist('video_info_list'))
         return '', 204
     else:
         flask.abort(400)

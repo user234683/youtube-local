@@ -27,96 +27,97 @@
     <body>
         <header>
                 <form id="site-search" action="/youtube.com/results">
-                    <a href="/youtube.com" id="home-link">Home</a>
+                    <a href="/youtube.com" id="home-link">{{ t('home') }}</a>
                     <input type="search" name="search_query" class="search-box" value="{{ search_box_value }}"
-                        {{ "autofocus" if (request.path in ("/", "/results") or error_message) else "" }} placeholder="Type to search...">
-                    <button type="submit" value="Search" class="button search-button">Search</button>
-                    <label for="filter-dropdown-toggle-cbox" class="filter-dropdown-toggle-button button">Filter</label>
+                        {{ "autofocus" if (request.path in ("/", "/results") or error_message) else "" }} placeholder="{{ t('type_to_search') }}">
+                    <button type="submit" value="Search" class="button search-button">{{ t('search') }}</button>
+                    <label for="filter-dropdown-toggle-cbox" class="filter-dropdown-toggle-button button">{{ t('filter') }}</label>
+                    <a class="button lang-toggle" href="/youtube.com/toggle_language" title="{{ t('language') }}">{{ lang_label }}</a>
                     <input id="filter-dropdown-toggle-cbox" type="checkbox" hidden>
                     <div class="filter-dropdown-content">
-                        <h3>Sort by</h3>
+                        <h3>{{ t('sort_by') }}</h3>
                         <input type="radio" id="sort_relevance" name="sort" value="0">
-                        <label for="sort_relevance">Relevance</label>
+                        <label for="sort_relevance">{{ t('relevance') }}</label>
 
                         <input type="radio" id="sort_upload_date" name="sort" value="2">
-                        <label for="sort_upload_date">Upload date</label>
+                        <label for="sort_upload_date">{{ t('upload_date') }}</label>
 
                         <input type="radio" id="sort_view_count" name="sort" value="3">
-                        <label for="sort_view_count">View count</label>
+                        <label for="sort_view_count">{{ t('view_count') }}</label>
 
                         <input type="radio" id="sort_rating" name="sort" value="1">
-                        <label for="sort_rating">Rating</label>
+                        <label for="sort_rating">{{ t('rating') }}</label>
 
 
-                        <h3>Upload date</h3>
+                        <h3>{{ t('upload_date') }}</h3>
                         <input type="radio" id="time_any" name="time" value="0">
-                        <label for="time_any">Any</label>
+                        <label for="time_any">{{ t('any') }}</label>
 
                         <input type="radio" id="time_last_hour" name="time" value="1">
-                        <label for="time_last_hour">Last hour</label>
+                        <label for="time_last_hour">{{ t('last_hour') }}</label>
 
                         <input type="radio" id="time_today" name="time" value="2">
-                        <label for="time_today">Today</label>
+                        <label for="time_today">{{ t('today') }}</label>
 
                         <input type="radio" id="time_this_week" name="time" value="3">
-                        <label for="time_this_week">This week</label>
+                        <label for="time_this_week">{{ t('this_week') }}</label>
 
                         <input type="radio" id="time_this_month" name="time" value="4">
-                        <label for="time_this_month">This month</label>
+                        <label for="time_this_month">{{ t('this_month') }}</label>
 
                         <input type="radio" id="time_this_year" name="time" value="5">
-                        <label for="time_this_year">This year</label>
+                        <label for="time_this_year">{{ t('this_year') }}</label>
 
-                        <h3>Type</h3>
+                        <h3>{{ t('type') }}</h3>
                         <input type="radio" id="type_any" name="type" value="0">
-                        <label for="type_any">Any</label>
+                        <label for="type_any">{{ t('any') }}</label>
 
                         <input type="radio" id="type_video" name="type" value="1">
-                        <label for="type_video">Video</label>
+                        <label for="type_video">{{ t('video') }}</label>
 
                         <input type="radio" id="type_channel" name="type" value="2">
-                        <label for="type_channel">Channel</label>
+                        <label for="type_channel">{{ t('channel') }}</label>
 
                         <input type="radio" id="type_playlist" name="type" value="3">
-                        <label for="type_playlist">Playlist</label>
+                        <label for="type_playlist">{{ t('playlist') }}</label>
 
                         <input type="radio" id="type_movie" name="type" value="4">
-                        <label for="type_movie">Movie</label>
+                        <label for="type_movie">{{ t('movie') }}</label>
 
                         <input type="radio" id="type_show" name="type" value="5">
-                        <label for="type_show">Show</label>
+                        <label for="type_show">{{ t('show') }}</label>
 
 
-                        <h3>Duration</h3>
+                        <h3>{{ t('duration') }}</h3>
                         <input type="radio" id="duration_any" name="duration" value="0">
-                        <label for="duration_any">Any</label>
+                        <label for="duration_any">{{ t('any') }}</label>
 
                         <input type="radio" id="duration_short" name="duration" value="1">
-                        <label for="duration_short">Short (&lt; 4 minutes)</label>
+                        <label for="duration_short">{{ t('short_lt_4') }}</label>
 
-                        <input type="radio" id="duration_long" name="duration" value="3">
-                        <label for="duration_long">Regular (&gt; 4 - 20 minutes)</label>
+                        <input type="radio" id="duration_medium" name="duration" value="3">
+                        <label for="duration_medium">{{ t('medium_4_20') }}</label>
 
                         <input type="radio" id="duration_long" name="duration" value="2">
-                        <label for="duration_long">Long (&gt; 20 minutes)</label>
+                        <label for="duration_long">{{ t('long_gt_20') }}</label>
 
                     </div>
                     {% if header_playlist_names is defined %}
-                        <label for="playlist-form-toggle-cbox" class="playlist-form-toggle-button button">+Playlist</label>
+                        <label for="playlist-form-toggle-cbox" class="playlist-form-toggle-button button">+{{ t('playlist') }}</label>
                     {% endif %}
                 </form>
 
             {% if header_playlist_names is defined %}
                 <input id="playlist-form-toggle-cbox" type="checkbox" hidden>
                 <form id="playlist-edit" action="/youtube.com/edit_playlist" method="post" target="_self">
-                    <input name="playlist_name" id="playlist-name-selection" list="playlist-options" type="text" placeholder="Playlist name">
+                    <input name="playlist_name" id="playlist-name-selection" list="playlist-options" type="text" placeholder="{{ t('playlist_name') }}">
                     <datalist id="playlist-options">
                     {% for playlist_name in header_playlist_names %}
                         <option value="{{ playlist_name }}">{{ playlist_name }}</option>
                     {% endfor %}
                     </datalist>
-                    <button type="submit" id="playlist-add-button" class="button" name="action" value="add">Add to playlist</button>
-                    <button type="reset" id="item-selection-reset" class="button">Clear selection</button>
+                    <button type="submit" id="playlist-add-button" class="button" name="action" value="add">{{ t('add_to_playlist') }}</button>
+                    <button type="reset" id="item-selection-reset" class="button">{{ t('clear_selection') }}</button>
                 </form>
                 <script>
                     /* Takes control of the form if javascript is enabled, so that adding stuff to a playlist will not cause things to stop loading, and will display a status message. If javascript is disabled, the form will still work using regular HTML methods, but causes things on the page (such as the video) to stop loading. */
@@ -170,12 +171,12 @@
                         var FD = new FormData(playlistAddForm);
 
                         if(FD.getAll('video_info_list').length === 0){
-                            displayMessage('Error: No videos selected', true);
+                            displayMessage({{ ('Erro: Nenhum vídeo selecionado' if current_lang == 'pt' else 'Error: No videos selected')|tojson }}, true);
                             return;
                         }
 
                         if(FD.get('playlist_name') === ""){
-                            displayMessage('Error: No playlist selected', true);
+                            displayMessage({{ ('Erro: Nenhuma playlist selecionada' if current_lang == 'pt' else 'Error: No playlist selected')|tojson }}, true);
                             return;
                         }
 
@@ -184,17 +185,17 @@
 
                         XHR.addEventListener('load', function(event){
                             if(event.target.status == 204){
-                                displayMessage('Added videos to playlist "' + FD.get('playlist_name') + '"');
+                                displayMessage(({{ ('Vídeos adicionados à playlist "' if current_lang == 'pt' else 'Added videos to playlist "')|tojson }}) + FD.get('playlist_name') + '"');
                             } else {
-                                displayMessage('Error adding videos to playlist: ' + event.target.status.toString(), true);
+                                displayMessage(({{ ('Erro ao adicionar vídeos à playlist: ' if current_lang == 'pt' else 'Error adding videos to playlist: ')|tojson }}) + event.target.status.toString(), true);
                             }
                         });
 
                         XHR.addEventListener('error', function(event){
                             if(event.target.status == 0){
-                                displayMessage('XHR failed: Check that XHR requests are allowed', true);
+                                displayMessage({{ ('Falha no XHR: verifique se as requisições XHR são permitidas' if current_lang == 'pt' else 'XHR failed: Check that XHR requests are allowed')|tojson }}, true);
                             } else {
-                                displayMessage('XHR failed: Unknown error', true);
+                                displayMessage({{ ('Falha no XHR: erro desconhecido' if current_lang == 'pt' else 'XHR failed: Unknown error')|tojson }}, true);
                             }
                         });
 

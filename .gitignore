@@ -12,3 +12,8 @@ latest-dist.zip
 *.7z
 *.zip
 *venv*
+
+.youtube-local.log
+.youtube-local.pid
+gui/youtube-local-gui
+gui/main.o

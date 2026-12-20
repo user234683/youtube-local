@@ -6,6 +6,8 @@ import settings
 import traceback
 import re
 from sys import exc_info
+from youtube.i18n import t as translate, lang_label, settings_label, option_label
+
 yt_app = flask.Flask(__name__)
 yt_app.url_map.strict_slashes = False
 # yt_app.jinja_env.trim_blocks = True
@@ -15,6 +17,20 @@ yt_app.url_map.strict_slashes = False
 yt_app.jinja_env.add_extension('jinja2.ext.do') # why
 
 yt_app.add_url_rule('/settings', 'settings_page', settings.settings_page, methods=['POST', 'GET'])
+
+
+@yt_app.route('/toggle_language', methods=['GET', 'POST'])
+def toggle_language():
+    current = getattr(settings, 'lang', 'en')
+    new_lang = 'pt' if current != 'pt' else 'en'
+    if 'lang' in settings.SETTINGS_INFO:
+        settings.current_settings_dict['lang'] = new_lang
+        settings.lang = new_lang
+        settings.save_settings(settings.current_settings_dict)
+    ref = request.headers.get('Referer')
+    if ref and ref.startswith(request.host_url):
+        return flask.redirect(ref)
+    return flask.redirect(util.URL_ORIGIN + '/', 303)
 
 @yt_app.route('/')
 def homepage():
@@ -29,9 +45,15 @@ theme_names = {
 
 @yt_app.context_processor
 def inject_theme_preference():
+    lang = getattr(settings, 'lang', 'en')
     return {
         'theme_path': '/youtube.com/static/' + theme_names[settings.theme] + '.css',
         'settings': settings,
+        'current_lang': lang,
+        'lang_label': lang_label(lang),
+        't': lambda key: translate(key, lang),
+        'settings_label': lambda name: settings_label(name, lang),
+        'option_label': lambda setting_name, value, default='': option_label(setting_name, value, default, lang),
     }
 
 @yt_app.template_filter('commatize')
@@ -61,6 +83,25 @@ TIMESTAMP_RE = re.compile(r'\b(\d?\d:)?\d?\d:\d\d\b')
 def timestamps(text):
     return TIMESTAMP_RE.sub(timestamp_replacement, text)
 
+def _dica_para_erro(texto):
+    if not texto:
+        return None
+    t = texto.lower()
+    if '429' in t or 'too many requests' in t:
+        return 'Dica: o YouTube limitou as requisições (429). Aguarde alguns minutos, troque o circuito Tor ou tente novamente.'
+    if '403' in t or 'forbidden' in t:
+        return 'Dica: o YouTube recusou o acesso (403). Tente novamente, atualize o youtube-local ou use outro circuito/rede.'
+    if 'sign in to confirm' in t or 'not a bot' in t:
+        return 'Dica: o YouTube pediu verificação anti-bot. Tente trocar IP/circuito Tor.'
+    if 'failed to connect to tor' in t or 'socks' in t:
+        return 'Dica: não foi possível conectar ao Tor. Verifique se o Tor está aberto e a porta configurada.'
+    if 'unavailable' in t or 'private video' in t:
+        return 'Dica: o vídeo pode estar privado, removido ou indisponível na região.'
+    if 'timed out' in t or 'timeout' in t or 'connection' in t:
+        return 'Dica: falha de conexão/rede. Verifique sua internet e tente novamente.'
+    return None
+
+
 @yt_app.errorhandler(500)
 def error_page(e):
     slim = request.args.get('slim', False) # whether it was an ajax request
@@ -75,14 +116,25 @@ def error_page(e):
             error_message += '\n\n' + exc_info()[1].error_message
         if exc_info()[1].ip:
             error_message += '\n\nExit node IP address: ' + exc_info()[1].ip
+        dica = _dica_para_erro(error_message)
+        if dica:
+            error_message += '\n\n' + dica
         return flask.render_template('error.html', error_message=error_message, slim=slim), 502
     elif exc_info()[0] == util.FetchError and exc_info()[1].error_message:
+        error_message = exc_info()[1].error_message
+        dica = _dica_para_erro(error_message)
+        if dica:
+            error_message += '\n\n' + dica
         return (flask.render_template(
                     'error.html',
-                    error_message=exc_info()[1].error_message,
+                    error_message=error_message,
                     slim=slim
                 ), 502)
-    return flask.render_template('error.html', traceback=traceback.format_exc(), slim=slim), 500
+    tb = traceback.format_exc()
+    dica = _dica_para_erro(tb)
+    if dica:
+        tb = tb + '\n\n' + dica
+    return flask.render_template('error.html', traceback=tb, slim=slim), 500
 
 font_choices = {
     0: 'initial',

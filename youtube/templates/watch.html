@@ -1,6 +1,6 @@
 {% set page_title = title %}
 {% extends "base.html" %}
-{% import "common_elements.html" as common_elements %}
+{% import "common_elements.html" as common_elements with context %}
 {% import "comments.html" as comments with context %}
 {% block style %}
     body {
@@ -505,10 +505,10 @@ Reload without invidious (for usage of new identity button).</a>
             {%- endif -%}
         </ul>
         <address>Uploaded by <a href="{{ uploader_channel_url }}">{{ uploader }}</a></address>
-        <span class="views">{{ view_count }} views</span>
+        <span class="views">{{ view_count }} {{ 'visualizações' if current_lang == 'pt' else 'views' }}</span>
 
 
-        <time datetime="$upload_date">Published on {{ time_published }}</time>
+        <time datetime="$upload_date">{{ 'Publicado em' if current_lang == 'pt' else 'Published on' }} {{ time_published }}</time>
         <span class="likes-dislikes">{{ like_count }} likes {{ dislike_count }} dislikes</span>
 
         <div class="external-player-controls">
@@ -529,7 +529,7 @@ Reload without invidious (for usage of new identity button).</a>
         <span class="direct-link"><a href="https://youtu.be/{{ video_id }}">Direct Link</a></span>
 
         <details class="download-dropdown">
-            <summary class="download-dropdown-label">Download</summary>
+            <summary class="download-dropdown-label">{{ t('download') }}</summary>
             <ul class="download-dropdown-content">
                 {% for format in download_formats %}
                     <li class="download-format">
@@ -607,7 +607,7 @@ Reload without invidious (for usage of new identity button).</a>
                 <div class="playlist-header">
                     <a href="{{ playlist['url'] }}" title="{{ playlist['title'] }}"><h3>{{ playlist['title'] }}</h3></a>
                     <ul class="playlist-metadata">
-                        <li>Autoplay: <input type="checkbox" id="autoplay-toggle"></li>
+                        <li>{{ 'Reprodução automática' if current_lang == 'pt' else 'Autoplay' }}: <input type="checkbox" id="autoplay-toggle"></li>
                         {% if playlist['current_index'] is none %}
                             <li>[Error!]/{{ playlist['video_count'] }}</li>
                         {% else %}
@@ -630,7 +630,7 @@ Reload without invidious (for usage of new identity button).</a>
                 </nav>
             </div>
         {% elif settings.related_videos_mode != 0 %}
-            <div class="autoplay-toggle-container"><label for="autoplay-toggle">Autoplay: </label><input type="checkbox" id="autoplay-toggle"></div>
+            <div class="autoplay-toggle-container"><label for="autoplay-toggle">{{ 'Reprodução automática' if current_lang == 'pt' else 'Autoplay' }}: </label><input type="checkbox" id="autoplay-toggle"></div>
         {% endif %}
 
 
@@ -664,7 +664,7 @@ Reload without invidious (for usage of new identity button).</a>
 
     {% if settings.comments_mode != 0 %}
         {% if comments_disabled %}
-            <div class="comments-area-outer comments-disabled">Comments disabled</div>
+            <div class="comments-area-outer comments-disabled">{{ 'Comentários desativados' if current_lang == 'pt' else 'Comments disabled' }}</div>
         {% else %}
             <details class="comments-area-outer" {{'open' if settings.comments_mode == 1 else ''}}>
                 <summary>{{ comment_count|commatize }} comment{{'s' if comment_count != '1' else ''}}</summary>

@@ -28,7 +28,7 @@
                     {% endif %}
                     {% if info['type'] != 'channel' %}
                         <div class="thumbnail-info">
-                            <span>{{ (info['video_count']|commatize + ' videos') if info['type'] == 'playlist' else info['duration'] }}</span>
+                            <span>{{ (info['video_count']|commatize + ' ' + ('vídeos' if (current_lang is defined and current_lang == 'pt') else 'videos')) if info['type'] == 'playlist' else info['duration'] }}</span>
                         </div>
                     {% endif %}
                 </a>
@@ -37,18 +37,18 @@
 
                     {% if include_author %}
                         {% if info.get('author_url') %}
-                            <address title="{{ info['author'] }}">By <a href="{{ info['author_url'] }}">{{ info['author'] }}</a></address>
+                            <address title="{{ info['author'] }}">{{ 'Por' if current_lang == 'pt' else 'By' }} <a href="{{ info['author_url'] }}">{{ info['author'] }}</a></address>
                         {% else %}
                             <address title="{{ info['author'] }}"><b>{{ info['author'] }}</b></address>
                         {% endif %}
                     {% endif %}
                     <ul class="stats {{'horizontal-stats' if horizontal else 'vertical-stats'}}">
                         {% if info['type'] == 'channel' %}
-                            <li><span>{{ info['approx_subscriber_count'] }} subscribers</span></li>
-                            <li><span>{{ info['video_count']|commatize }} videos</span></li>
+                            <li><span>{{ info['approx_subscriber_count'] }} {{ 'inscritos' if current_lang == 'pt' else 'subscribers' }}</span></li>
+                            <li><span>{{ info['video_count']|commatize }} {{ 'vídeos' if current_lang == 'pt' else 'videos' }}</span></li>
                         {% else %}
                             {% if info.get('approx_view_count') %}
-                                <li><span class="views">{{ info['approx_view_count'] }} views</span></li>
+                                <li><span class="views">{{ info['approx_view_count'] }} {{ 'visualizações' if current_lang == 'pt' else 'views' }}</span></li>
                             {% endif %}
                             {% if info.get('time_published') %}
                                 <li><time>{{ info['time_published'] }}</time></li>
@@ -111,12 +111,12 @@
 
     {% if current_page != 1 %}
             {% set _ = parameters_dictionary.__setitem__('page', current_page - 1) %}
-            <a class="page-button previous-page" href="{{ url + '?' + parameters_dictionary|urlencode }}">Previous page</a>
+            <a class="page-button previous-page" href="{{ url + '?' + parameters_dictionary|urlencode }}">{{ 'Página anterior' if (current_lang is defined and current_lang == 'pt') else 'Previous page' }}</a>
     {% endif %}
 
     {% if not is_last_page %}
             {% set _ = parameters_dictionary.__setitem__('page', current_page + 1) %}
-            <a class="page-button next-page" href="{{ url + '?' + parameters_dictionary|urlencode }}">Next page</a>
+            <a class="page-button next-page" href="{{ url + '?' + parameters_dictionary|urlencode }}">{{ 'Próxima página' if (current_lang is defined and current_lang == 'pt') else 'Next page' }}</a>
     {% endif %}
 {% endmacro %}
 
@@ -125,11 +125,11 @@
 
     {% if prev_ctoken %}
             {% set _ = parameters_dictionary.__setitem__('ctoken', prev_ctoken) %}
-            <a class="page-button previous-page" href="{{ url + '?' + parameters_dictionary|urlencode }}">Previous page</a>
+            <a class="page-button previous-page" href="{{ url + '?' + parameters_dictionary|urlencode }}">{{ 'Página anterior' if (current_lang is defined and current_lang == 'pt') else 'Previous page' }}</a>
     {% endif %}
 
     {% if next_ctoken %}
             {% set _ = parameters_dictionary.__setitem__('ctoken', next_ctoken) %}
-            <a class="page-button next-page" href="{{ url + '?' + parameters_dictionary|urlencode }}">Next page</a>
+            <a class="page-button next-page" href="{{ url + '?' + parameters_dictionary|urlencode }}">{{ 'Próxima página' if (current_lang is defined and current_lang == 'pt') else 'Next page' }}</a>
     {% endif %}
 {% endmacro %}

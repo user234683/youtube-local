@@ -1,6 +1,6 @@
-{% set page_title = playlist_name + ' - Local playlist' %}
+{% set page_title = playlist_name + ' - ' + t('playlist') %}
 {% extends "base.html" %}
-{% import "common_elements.html" as common_elements %}
+{% import "common_elements.html" as common_elements with context %}
 {% block style %}
     main > *{
         width: 800px;
@@ -49,18 +49,18 @@
             <form id="playlist-export" method="post">
                 <select id="export-type" name="export_format">
                     <option value="json">JSON</option>
-                    <option value="ids">Video id list (txt)</option>
-                    <option value="urls">Video url list (txt)</option>
+                    <option value="ids">{{ 'Lista de IDs de vídeo (txt)' if current_lang == 'pt' else 'Video id list (txt)' }}</option>
+                    <option value="urls">{{ 'Lista de URLs de vídeo (txt)' if current_lang == 'pt' else 'Video url list (txt)' }}</option>
                 </select>
-                <button type="submit" id="playlist-export-button" name="action" value="export">Export</button>
+                <button type="submit" id="playlist-export-button" name="action" value="export">{{ t('export') }}</button>
             </form>
         </div>
     </div>
     <form id="playlist-remove" action="/youtube.com/edit_playlist" method="post" target="_self"></form>
     <div id="video-remove-container">
-        <button type="submit" name="action" value="remove_playlist" form="playlist-remove" formaction="" onclick="return confirm('You are about to permanently delete {{ playlist_name }}\n\nOnce a playlist is permanently deleted, it cannot be recovered.');">Remove playlist</button>
+        <button type="submit" name="action" value="remove_playlist" form="playlist-remove" formaction="" onclick="return confirm({{ ('Você está prestes a excluir permanentemente ' ~ playlist_name ~ '\n\nDepois de excluída, a playlist não poderá ser recuperada.')|tojson }});">{{ 'Remover playlist' if current_lang == 'pt' else 'Remove playlist' }}</button>
         <input type="hidden" name="playlist_page" value="{{ playlist_name }}" form="playlist-edit">
-        <button type="submit" id="playlist-remove-button" name="action" value="remove" form="playlist-edit" formaction="">Remove from playlist</button>
+        <button type="submit" id="playlist-remove-button" name="action" value="remove" form="playlist-edit" formaction="">{{ 'Remover da playlist' if current_lang == 'pt' else 'Remove from playlist' }}</button>
     </div>
     <div id="results">
         {% for video_info in videos %}

@@ -1,10 +1,10 @@
 {% if current_tag %}
-    {% set page_title = 'Subscriptions - ' + current_tag %}
+    {% set page_title = t('subscriptions') + ' - ' + current_tag %}
 {% else %}
-    {% set page_title = 'Subscriptions' %}
+    {% set page_title = t('subscriptions') %}
 {% endif %}
 {% extends "base.html" %}
-{% import "common_elements.html" as common_elements %}
+{% import "common_elements.html" as common_elements with context %}
 
 {% block style %}
     main{
@@ -108,7 +108,7 @@
         {% endif %}
         <nav class="item-grid">
             {% for video_info in videos %}
-                {{ common_elements.item(video_info) }}
+                {{ common_elements.item(video_info, horizontal=false) }}
             {% endfor %}
         </nav>
 
