@@ -5,7 +5,7 @@
 {% endif %}
 
 {% extends "base.html" %}
-{% import "common_elements.html" as common_elements %}
+{% import "common_elements.html" as common_elements with context %}
 {% block style %}
     main{
         padding-left: 0px;
@@ -112,6 +112,7 @@
             <h2 class="title">{{ channel_name }}</h2>
             <p class="short-description">{{ short_description }}</p>
             <form method="POST" action="/youtube.com/subscriptions" class="subscribe-unsubscribe">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
                 <input type="submit" value="{{ 'Unsubscribe' if subscribed else 'Subscribe' }}">
                 <input type="hidden" name="channel_id" value="{{ channel_id }}">
                 <input type="hidden" name="channel_name" value="{{ channel_name }}">
@@ -197,7 +198,11 @@
 
             <nav class="{{ 'item-list' if current_tab == 'search' else 'item-grid' }}">
                 {% for item_info in items %}
-                    {{ common_elements.item(item_info, include_author=false) }}
+                    {% if current_tab == 'search' %}
+                        {{ common_elements.item(item_info, include_author=false) }}
+                    {% else %}
+                        {{ common_elements.item(item_info, horizontal=false, include_author=false) }}
+                    {% endif %}
                 {% endfor %}
             </nav>
 

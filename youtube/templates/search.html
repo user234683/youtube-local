@@ -1,7 +1,7 @@
 {% set search_box_value = query %}
-{% set page_title = query + ' - Search' %}
+{% set page_title = query + ' - ' + t('search') %}
 {% extends "base.html" %}
-{% import "common_elements.html" as common_elements %}
+{% import "common_elements.html" as common_elements with context %}
 {% block style %}
     main > * {
         max-width: 800px;
@@ -30,7 +30,7 @@
                 <div id="number-of-results">Approximately {{ '{:,}'.format(estimated_results) }} results ({{ '{:,}'.format(estimated_pages) }} pages)</div>
 {% if corrections['type'] == 'showing_results_for' %}
                 <div>Showing results for <a>{{ common_elements.text_runs(corrections['corrected_query_text']) }}</a></div>
-                <div>Search instead for <a href="{{ corrections['original_query_url'] }}">{{ corrections['original_query_text'] }}</a></div>
+                <div>{{ 'Pesquisar por' if current_lang == 'pt' else 'Search instead for' }} <a href="{{ corrections['original_query_url'] }}">{{ corrections['original_query_text'] }}</a></div>
 {% elif corrections['type'] == 'did_you_mean' %}
                 <div>Did you mean <a href="{{ corrections['corrected_query_url'] }}">{{ common_elements.text_runs(corrections['corrected_query_text']) }}</a></div>
 {% endif %}

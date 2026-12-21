@@ -54,6 +54,11 @@
 
 * Since I can't anticipate the things that will trip up beginners to the codebase, if you spend awhile figuring something out, go ahead and make a pull request adding a brief description of your findings to this document to help other beginners.
 
+## GUI e idioma
+* `gui/main.c` é uma GUI simples em C (WebKitGTK) que inicia `server.py` e abre a interface local em tela cheia (F11 alterna).
+* A tradução da interface fica em `youtube/i18n.py` (chaves EN/PT). O contexto Jinja recebe `t()`, `current_lang`, `settings_label()` e `option_label()`.
+* O padrão de idioma é `en` para não alterar comportamento existente.
+
 ## Development tips
 * When developing functionality to interact with Youtube in new ways, you'll want to use the network tab in your browser's devtools to inspect which requests get made under normal usage of Youtube. You'll also want a tool you can use to construct custom requests and specify headers to reverse engineer the request format. I use the [HeaderTool](https://github.com/loreii/HeaderTool) extension in Firefox, but there's probably a more streamlined program out there.
 

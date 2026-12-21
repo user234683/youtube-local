@@ -112,6 +112,24 @@ youtube-local can be added as a search engine in firefox to make searching more 
 
 If you wish to run this in portable mode, create the empty file "settings.txt" in the program's main directory. If the file is there, settings and data will be stored in the same directory as the program. Otherwise, settings and data will be stored in `C:\Users\[your username]\.youtube-local` on Windows and `~/.youtube-local` on Linux/MacOS.
 
+### GUI (Linux, WebKitGTK)
+
+Há uma GUI simples em C (WebKitGTK) em `gui/` que inicia o servidor local e abre o YouTube Local em tela cheia (F11 alterna).
+
+```bash
+cd gui
+make
+./youtube-local-gui
+```
+
+### Script (Linux/Firefox)
+
+O script `./open-firefox.sh` cria o `venv` (se necessário), instala dependências, inicia o servidor e abre no Firefox (sem saída no terminal).
+
+### Idioma (EN/PT)
+
+A interface suporta inglês e português. Use o botão **EN/PT** no cabeçalho ou a opção **Language** em Settings (padrão: inglês).
+
 ### Using Tor
 
 In the settings page, set "Route Tor" to "On, except video" (the second option). Be sure to save the settings.

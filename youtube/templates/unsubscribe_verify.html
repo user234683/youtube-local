@@ -4,6 +4,7 @@
 {% block main %}
     <span>Are you sure you want to unsubscribe from these channels?</span>
     <form class="subscriptions-import-form" action="/youtube.com/subscription_manager" method="POST">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
         {% for channel_id, channel_name in unsubscribe_list %}
             <input type="hidden" name="channel_ids" value="{{ channel_id }}">
         {% endfor %}

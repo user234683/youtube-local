@@ -271,6 +271,18 @@ Defaults to -1, which means no default value is forced and the browser will set 
         'category': 'interface',
     }),
 
+    ('lang', {
+        'type': str,
+        'default': 'en',
+        'label': 'Language',
+        'comment': '',
+        'options': [
+            ('en', 'English'),
+            ('pt', 'Português'),
+        ],
+        'category': 'interface',
+    }),
+
     ('font', {
         'type': int,
         'default': 1,
